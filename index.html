@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3x3 Rubik's Cube Patterns</title>
+  <meta name="description" content="Interactive 3x3 Rubik's Cube patterns: build, practise, race and learn to solve.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header>
+    <h1>3×3 Rubik's Cube Patterns</h1>
+    <p>Drag any cube to spin it. Build patterns, practise the advanced moves, race them, or learn to solve.</p>
+    <nav class="tabs">
+      <button data-tab="patterns" class="on">🧩 Patterns</button>
+      <button data-tab="solve">🎓 Solve a cube</button>
+    </nav>
+  </header>
+  <section id="tab-patterns">
+  <div class="pat-head">
+    <div class="progress"><div class="bar"><span id="pbar"></span></div><span id="ptext"></span></div>
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="Search patterns…" autocomplete="off">
+      <select id="sort">
+        <option value="default">Default order</option>
+        <option value="asc">Fewest moves</option>
+        <option value="desc">Most moves</option>
+      </select>
+      <button id="favOnly" class="chip">★ Favorites</button>
+      <button id="random" class="chip">🎲 Surprise me</button>
+    </div>
+  </div>
+  <main class="grid" id="grid"></main>
+  <p id="empty" hidden>No patterns match. Try another search.</p>
+  </section>
+
+  <section id="tab-solve" hidden>
+    <div class="panel solver">
+      <div class="stage" id="sStage"><div class="stage-hint">Drag to rotate · double-click to reset view</div></div>
+      <div class="side">
+        <div>
+          <h2>Solve a scrambled cube</h2>
+          <p class="sub">The beginner's method: white layer, middle layer, then the yellow top, in 7 stages.</p>
+        </div>
+        <div class="srow">
+          <button id="sNew" class="chip on">🎲 New scramble</button>
+          <input id="sCustom" placeholder="…or type your own scramble" autocomplete="off">
+          <button id="sUse" class="chip">Use</button>
+        </div>
+        <div class="scr"><span>Scramble</span><code id="sScr"></code></div>
+        <ol class="stages" id="sStages"></ol>
+        <div class="scrubrow"><input type="range" id="sScrub" min="0" value="0"><span id="sCounter" class="counter"></span></div>
+        <div class="controls">
+          <button id="sFirst" title="Previous stage">⏮</button>
+          <button id="sPrev" title="Step back (←)">◀</button>
+          <button id="sPlay" title="Play everything (Space)">▶</button>
+          <button id="sNext" title="Step forward (→)">▶|</button>
+          <button id="sLast" title="Next stage">⏭</button>
+        </div>
+        <div class="srow">
+          <button id="sPlayStage" class="chip">▶ Play this stage only</button>
+          <label class="speed">🐢 <input type="range" id="sSpeed" min="1" max="10" value="7"> 🐇</label>
+        </div>
+      </div>
+    </div>
+    <h3 class="guide-title">The 7 stages, explained</h3>
+    <div class="guide-grid" id="guideGrid"></div>
+  </section>
+
+  <div class="modal" id="modal" hidden>
+    <div class="panel" role="dialog" aria-modal="true">
+      <button class="close" id="close" title="Close (Esc)">✕</button>
+      <div class="stage" id="stage"><div class="stage-hint">Drag to rotate · double-click to reset view</div></div>
+      <div class="side">
+        <div>
+          <h2 id="mName"></h2>
+          <div class="meta" id="mMeta"></div>
+        </div>
+        <div class="segrow">
+          <div class="seg mode">
+            <button data-mode="create" class="on">Create</button>
+            <button data-mode="solve">Solve</button>
+          </div>
+          <div class="seg method" id="methodSeg">
+            <button data-method="std" class="on" id="mStd">Easy</button>
+            <button data-method="short" id="mShort">⚡ Advanced</button>
+          </div>
+        </div>
+        <div class="info" id="shortInfo" hidden>
+          <b>⚡ Advanced</b> uses slice moves: <b>M</b> turns the middle layer between L and R (same way as L),
+          <b>E</b> the equator layer (like D), <b>S</b> the standing layer (like F).
+          <b>x y z</b> only turn the whole cube in your hands and don't count as moves.
+          <div class="try-slices">Try them on the cube:
+            <button class="mv" data-try="M">M</button><button class="mv" data-try="M'">M'</button>
+            <button class="mv" data-try="E">E</button><button class="mv" data-try="E'">E'</button>
+            <button class="mv" data-try="S">S</button><button class="mv" data-try="S'">S'</button>
+          </div>
+        </div>
+        <p id="modeHint"></p>
+        <div class="moves" id="mMoves"></div>
+        <button class="try-btn" id="tryBtn">🎯 Try it yourself</button>
+        <div class="practice" id="practice" hidden>
+          <div class="p-head"><b id="pPrompt"></b><span id="pStats" class="counter"></span></div>
+          <div class="p-msg" id="pMsg">Press the next move on the pad or your keyboard.</div>
+          <div class="pad p-pad" id="pPad"></div>
+          <div class="srow">
+            <button class="chip" id="pHint">💡 Hint</button>
+            <label class="p-hide"><input type="checkbox" id="pHide"> 🧠 Hide upcoming moves</label>
+            <button class="chip" id="pStop">✕ Stop</button>
+          </div>
+          <p class="kbd-hint">Keyboard: a letter turns that layer clockwise, <kbd>Shift</kbd> + letter turns it back. For a "2" move, turn it twice.</p>
+        </div>
+        <div class="ctrl-box" id="ctrlBox">
+        <div class="scrubrow"><input type="range" id="scrub" min="0" value="0"><span id="counter" class="counter"></span></div>
+        <div class="controls">
+          <button id="first" title="Back to start (Home)">⏮</button>
+          <button id="prev" title="Step back (←)">◀</button>
+          <button id="play" title="Play (Space)">▶</button>
+          <button id="next" title="Step forward (→)">▶|</button>
+          <button id="last" title="Jump to end (End)">⏭</button>
+        </div>
+        <label class="speed">🐢 <input type="range" id="speed" min="1" max="10" value="5"> 🐇</label>
+        <div id="offscript" hidden>Free play: the cube is off the sequence. Press any control to get back on track.</div>
+        </div>
+        <details>
+          <summary>🎮 Free play: turn the cube yourself</summary>
+          <div class="pad" id="freePad"></div>
+          <p class="kbd-hint">Keyboard: <kbd>U</kbd><kbd>R</kbd><kbd>F</kbd><kbd>D</kbd><kbd>L</kbd><kbd>B</kbd><kbd>M</kbd><kbd>E</kbd><kbd>S</kbd> to turn, <kbd>Shift</kbd> for prime, <kbd>X</kbd><kbd>Y</kbd><kbd>Z</kbd> to rotate the whole cube.</p>
+        </details>
+        <button class="race-btn" id="raceBtn">🏁 Race: Easy vs ⚡ Advanced</button>
+        <div class="actions">
+          <button id="copy">Copy moves</button>
+          <button id="resetView">Reset view</button>
+          <a id="guide" target="_blank" rel="noopener">Guide ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
